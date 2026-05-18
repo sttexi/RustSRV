@@ -1,23 +1,18 @@
-FROM cm2network/steamcmd:root
+FROM ubuntu:22.04
 
-USER root
+RUN apt-get update && apt-get install -y \
+    wget curl lib32gcc-s1 lib32stdc++6 ca-certificates
 
-RUN apt-get update && apt-get install -y wget curl unzip lib32gcc-s1
+RUN useradd -m rust
+USER rust
+WORKDIR /home/rust
 
-RUN mkdir -p /rustserver && chmod 777 /rustserver
+RUN mkdir server
 
-WORKDIR /rustserver
-
-RUN /home/steam/steamcmd/steamcmd.sh \
-+force_install_dir /rustserver \
-+login anonymous \
-+app_update 258550 validate \
-+quit
-
-COPY start.sh /start.sh
-RUN chmod +x /start.sh
+COPY start.sh /home/rust/start.sh
+RUN chmod +x /home/rust/start.sh
 
 EXPOSE 28015
 EXPOSE 28016
 
-CMD ["/start.sh"]
+CMD ["/home/rust/start.sh"]
